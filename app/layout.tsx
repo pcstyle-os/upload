@@ -22,10 +22,10 @@ export const metadata: Metadata = {
     siteName: "upload.pcstyle.dev",
     images: [
       {
-        url: "https://og.pcstyle.dev/api/og?title=upload&subtitle=drop%20it%2C%20get%20a%20link&icon=upload&theme=magenta",
+        url: "https://upload.pcstyle.dev/og.png",
         width: 1200,
         height: 630,
-        alt: "upload.pcstyle.dev",
+        alt: "upload, with aurora light rising from the letters: drop it. get a link.",
       },
     ],
     locale: "en_US",
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     title: "~/upload · pcstyle",
     description: "file uploads for pcstyle.dev — drop it, get a link.",
     images: [
-      "https://og.pcstyle.dev/api/og?title=upload&subtitle=drop%20it%2C%20get%20a%20link&icon=upload&theme=magenta",
+      "https://upload.pcstyle.dev/og.png",
     ],
   },
 };
