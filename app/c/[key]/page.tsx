@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { CopyLink } from "@/components/CopyLink";
 import { FileShell } from "@/components/FileShell";
 import { Pix } from "@/components/Pix";
-import { collectionUrl, formatFileSize, previewKind } from "@/lib/files";
+import { cardUrl, collectionUrl, formatFileSize, previewKind } from "@/lib/files";
 import { fileSource, readCollection } from "@/lib/storage";
 
 type Props = { params: Promise<{ key: string }> };
@@ -14,9 +14,14 @@ const load = cache(readCollection);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const collection = await load((await params).key);
-  const title = collection ? `${collection.files.length} shared files` : "collection not found";
-  return { title: `${title} · upload.pcstyle.dev`, description: "preview and download shared files",
-    robots: { index: false, follow: false }, openGraph: { title, siteName: "upload.pcstyle.dev" } };
+  if (!collection) notFound();
+  const title = `${collection.files.length} shared files`;
+  const description = "preview and download shared files";
+  const total = collection.files.reduce((size, file) => size + file.size, 0);
+  const card = cardUrl(`${collection.files.length} files`, collection.files.slice(0, 5).map(file => file.name).join(", "), formatFileSize(total));
+  return { title: `${title} · upload.pcstyle.dev`, description, robots: { index: false, follow: false },
+    openGraph: { type: "website", title, description, siteName: "upload.pcstyle.dev", images: [{ url: card, width: 1200, height: 630, alt: title }] },
+    twitter: { card: "summary_large_image", title, description } };
 }
 
 export default async function CollectionPage({ params }: Props) {

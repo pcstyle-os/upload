@@ -17,6 +17,13 @@ export function collectionUrl(key: string): string {
   return new URL(`/c/${encodeURIComponent(key)}`, SITE_ORIGIN).href;
 }
 
+// The share card for a link: a big word over a title and a small detail.
+export function cardUrl(word: string, title: string, meta: string): string {
+  const url = new URL("/api/card", SITE_ORIGIN);
+  url.search = new URLSearchParams({ word, title: title.slice(0, 80), meta }).toString();
+  return url.href;
+}
+
 export type PreviewKind = "html" | "image" | "video" | "audio" | "pdf" | "text" | "archive" | "other";
 
 export function previewKind(name: string, type: string): PreviewKind {
