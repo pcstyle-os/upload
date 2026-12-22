@@ -5,7 +5,7 @@ import { FileShell } from "@/components/FileShell";
 import { FilePreview } from "@/components/FilePreview";
 import { CopyLink } from "@/components/CopyLink";
 import { Pix } from "@/components/Pix";
-import { directUrl, dispositionName, formatFileSize, previewKind, previewUrl } from "@/lib/files";
+import { cardUrl, directUrl, dispositionName, formatFileSize, previewKind, previewUrl } from "@/lib/files";
 import { fileSource } from "@/lib/storage";
 import { b2File } from "@/lib/retention";
 import { listZip } from "@/lib/zip";
@@ -79,7 +79,7 @@ async function load({ params }: Props) {
   const kind = previewKind(name, res.type);
   const ext = /\.([a-z0-9]{1,8})$/i.exec(name)?.[1].toLowerCase();
   const label = kind === "other" || kind === "text" || kind === "archive" ? ext || kind : ext && ext !== kind ? `${kind} · ${ext}` : kind;
-  return { key, name, source, bytes: res.bytes, kind, label, size: res.bytes ? formatFileSize(res.bytes) : "" };
+  return { key, name, source, bytes: res.bytes, kind, ext, label, size: res.bytes ? formatFileSize(res.bytes) : "" };
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
@@ -90,9 +90,9 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     const title = !cdn || res?.status === 404 ? "file not found" : "couldn’t load this file";
     return { title: `${title} · upload.pcstyle.dev`, robots: { index: false, follow: false }, openGraph: { title, siteName: "upload.pcstyle.dev" }, twitter: { card: "summary", title } };
   }
-  const { key, name, source, kind, label, size } = await load(props);
+  const { key, name, source, kind, ext, label, size } = await load(props);
   const description = [label, size, "preview or download"].filter(Boolean).join(" · ");
-  const card = `https://og.pcstyle.dev/api/og?${new URLSearchParams({ title: name, subtitle: description, icon: "upload", theme: "magenta" })}`;
+  const card = cardUrl(ext || (kind === "other" ? "file" : kind), name, size);
   return {
     title: `${name} · upload.pcstyle.dev`,
     description,
